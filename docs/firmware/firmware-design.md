@@ -46,7 +46,7 @@ Non-finite samples are not published; telemetry keeps using the latest valid sam
 
 ## Runtime verification status
 
-The pre-downlink firmware baseline passed native behavior tests and the ESP32 build. Firmware-to-broker telemetry and alert delivery was verified in VS Code Wokwi with an activated license and a host subscriber. The new command subscription has not yet been built or exercised in Wokwi; verify it with the command procedure in [Local Setup and Verification](../development/local-setup.md) before claiming downlink runtime evidence.
+The firmware passes the native behavior suite, including command-topic subscription and `ALARM_ON`/`ALARM_OFF` buzzer control, and the `esp32dev` build. Firmware-to-broker telemetry and alert delivery was verified in VS Code Wokwi with an activated license and a host subscriber. The command subscription is covered by native tests but has not yet been exercised against a live broker in Wokwi; verify it with the command procedure in [Local Setup and Verification](../development/local-setup.md) before claiming downlink runtime evidence.
 
 ## External service setup
 

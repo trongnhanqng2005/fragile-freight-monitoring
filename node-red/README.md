@@ -4,16 +4,18 @@ Import `flows.json` into Node-RED. The flow subscribes to the ESP32 telemetry an
 
 ## Install
 
-Install Node-RED and the classic dashboard nodes, then start Node-RED with a local Mosquitto broker available at `localhost:1883`:
+Install Node-RED 5 and the classic dashboard nodes into a local runtime, then start Node-RED with a local Mosquitto broker available at `localhost:1883`:
 
 ```powershell
-npm install -g --unsafe-perm node-red
-cd node-red
-npm install
-node-red
+$runtime = Join-Path $env:LOCALAPPDATA 'FragileFreightMonitoring\node-red'
+npm.cmd install --prefix $runtime --no-audit --no-fund --save-exact node-red@5.0.10 node-red-dashboard@3.6.5
+$env:TELEGRAM_BOT_TOKEN = "your-bot-token"
+$env:TELEGRAM_CHAT_ID = "your-chat-id"
+Copy-Item .\flows.json "$runtime\flows-fragile.json" -Force
+node "$runtime\node_modules\node-red\red.js" --userDir "$runtime" "$runtime\flows-fragile.json"
 ```
 
-Open `http://localhost:1880`, import `flows.json`, deploy, and open `http://localhost:1880/ui`.
+Open `http://127.0.0.1:1880`, deploy, and open `http://127.0.0.1:1880/ui`. The dashboard needs `node-red-dashboard` installed in the Node-RED user directory; installing it only inside this repository does not make it visible to the runtime.
 
 ## Optional external services
 
@@ -27,7 +29,7 @@ node-red
 
 The flow sends a Telegram message for WARNING, DANGER, and malformed or implausible telemetry events. The bot token is read at runtime and is not stored in the flow. The flow logs a warning and skips the HTTP request if the variables are missing.
 
-For Adafruit IO, create the `fragile-gforce` and `fragile-status` feeds, then edit the `Adafruit IO MQTT` broker configuration in Node-RED. It uses TLS on port 8883. Set the broker username to your Adafruit IO username and password to your AIO key. In the `Adafruit IO feed values` function node, replace `YOUR_AIO_USERNAME` in both topic strings with that username. The flow publishes G-force to `fragile-gforce` and status to `fragile-status`.
+For Adafruit IO, create the `fragile-gforce` and `fragile-status` feeds, then edit the `Adafruit IO MQTT` broker configuration in Node-RED. It uses TLS on port 8883. Set the broker username to your Adafruit IO username and password to your AIO key. In the `Adafruit IO feed values` function node, replace `YOUR_AIO_USERNAME` in both topic strings with that username. The flow publishes G-force to `fragile-gforce` and status to `fragile-status`. To stay within the Adafruit IO free-tier limit of 30 data points per minute, the function samples G-force at most once every 3 seconds and sends status only when it changes; the device telemetry cadence is unchanged.
 
 ## Rules and commands
 

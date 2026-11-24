@@ -265,6 +265,36 @@ void test_failed_alert_publish_is_discarded_without_retry_or_replay() {
   TEST_ASSERT_EQUAL_UINT(1, mqtt().publishAttempts);
 }
 
+void test_command_subscription_uses_contract_topic() {
+  mqtt().markConnected();
+  TEST_ASSERT_EQUAL_UINT(1, mqtt().subscribeCalls);
+  TEST_ASSERT_EQUAL_STRING("fragile-freight/esp32-01/command", mqtt().subscribeTopic.c_str());
+  TEST_ASSERT_EQUAL_UINT(0, mqtt().subscribeQos);
+}
+
+void test_alarm_off_silences_buzzer_but_keeps_alert_and_led() {
+  mqtt().markConnected();
+  mqtt().deliverMessage("fragile-freight/esp32-01/command", "ALARM_OFF");
+  sampleAt(10, 0.0f, 0.0f, 2.0f);
+  TEST_ASSERT_EQUAL_UINT(0, testHardware::toneCalls);
+  TEST_ASSERT_EQUAL_INT(HIGH, testHardware::leds[RED_LED_PIN]);
+  TEST_ASSERT_EQUAL_UINT(1, mqtt().alertPublishCalls);
+
+  mqtt().deliverMessage("fragile-freight/esp32-01/command", "ALARM_ON");
+  sampleAt(20, 0.0f, 0.0f, 1.0f);
+  sampleAt(1030, 0.0f, 0.0f, 1.0f);
+  sampleAt(1040, 0.0f, 0.0f, 2.0f);
+  TEST_ASSERT_EQUAL_UINT(1, testHardware::toneCalls);
+}
+
+void test_unknown_command_keeps_alarm_state() {
+  mqtt().markConnected();
+  mqtt().deliverMessage("fragile-freight/esp32-01/command", "ALARM_OFF");
+  mqtt().deliverMessage("fragile-freight/esp32-01/command", "ALARM");
+  sampleAt(10, 0.0f, 0.0f, 2.0f);
+  TEST_ASSERT_EQUAL_UINT(0, testHardware::toneCalls);
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_existing_threshold_boundaries);
@@ -284,5 +314,8 @@ int main() {
   RUN_TEST(test_telemetry_publishes_latest_valid_snapshot_after_invalid_sample);
   RUN_TEST(test_telemetry_skips_offline_intervals_without_reconnect_burst);
   RUN_TEST(test_failed_alert_publish_is_discarded_without_retry_or_replay);
+  RUN_TEST(test_command_subscription_uses_contract_topic);
+  RUN_TEST(test_alarm_off_silences_buzzer_but_keeps_alert_and_led);
+  RUN_TEST(test_unknown_command_keeps_alarm_state);
   return UNITY_END();
 }

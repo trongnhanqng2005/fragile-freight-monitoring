@@ -2,12 +2,14 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <functional>
 #include <string>
 
 namespace espMqttClientTypes {
 enum class DisconnectReason : uint8_t { TCP_DISCONNECTED };
 inline const char* disconnectReasonToString(DisconnectReason) { return "TCP_DISCONNECTED"; }
+struct MessageProperties {};
 }
 
 class espMqttClient;
@@ -24,6 +26,22 @@ class espMqttClient {
   void onConnect(std::function<void(bool)> callback) { connectCallback = callback; }
   void onDisconnect(std::function<void(espMqttClientTypes::DisconnectReason)> callback) {
     disconnectCallback = callback;
+  }
+  void onMessage(std::function<void(const espMqttClientTypes::MessageProperties&, const char*,
+                                    const uint8_t*, size_t, size_t, size_t)> callback) {
+    messageCallback = callback;
+  }
+  uint16_t subscribe(const char* topic, uint8_t qos) {
+    ++subscribeCalls;
+    subscribeTopic = topic;
+    subscribeQos = qos;
+    return 1;
+  }
+  void deliverMessage(const char* topic, const char* payload) {
+    if (!messageCallback) return;
+    espMqttClientTypes::MessageProperties properties;
+    messageCallback(properties, topic, reinterpret_cast<const uint8_t*>(payload),
+                    std::strlen(payload), 0, std::strlen(payload));
   }
   bool connect() {
     if (!isDisconnected) return false;
@@ -66,6 +84,7 @@ class espMqttClient {
     cleanSession = false;
     connectCallback = nullptr;
     disconnectCallback = nullptr;
+    messageCallback = nullptr;
     isDisconnected = true;
     isConnected = false;
     connectCalls = 0;
@@ -78,6 +97,9 @@ class espMqttClient {
     lastQos = 255;
     lastRetain = true;
     rejectPublishes = false;
+    subscribeCalls = 0;
+    subscribeTopic.clear();
+    subscribeQos = 255;
   }
 
   std::string server;
@@ -94,10 +116,15 @@ class espMqttClient {
   uint8_t lastQos = 255;
   bool lastRetain = true;
   bool rejectPublishes = false;
+  unsigned int subscribeCalls = 0;
+  std::string subscribeTopic;
+  uint8_t subscribeQos = 255;
 
  private:
   bool isDisconnected = true;
   bool isConnected = false;
   std::function<void(bool)> connectCallback;
   std::function<void(espMqttClientTypes::DisconnectReason)> disconnectCallback;
+  std::function<void(const espMqttClientTypes::MessageProperties&, const char*, const uint8_t*,
+                     size_t, size_t, size_t)> messageCallback;
 };

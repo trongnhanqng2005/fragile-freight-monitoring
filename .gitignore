@@ -1,3 +1,15 @@
+# AI agents, skills, and generated design scratch
+.agents/
+.agent/
+.claude/
+.cursor/
+.opencode/
+skills/
+design-system/
+opencode.json
+AGENTS.md
+tasks/
+
 # JetBrains / IntelliJ
 .idea/
 *.iml
@@ -5,10 +17,12 @@
 *.ipr
 
 # VS Code user-local files
+.vscode/
 .vscode/settings.json
 .vscode/*.code-workspace
 
 # Java / Maven build output
+target/
 backend/target/
 backend/build/
 
@@ -19,11 +33,14 @@ firmware/*.elf
 firmware/*.hex
 firmware/*.map
 
-# Node/npm local tooling output
+# Node/npm, Python, and local tooling output
 node_modules/
+dist/
+build/
 .npm/
 .venv/
 .tools/
+*.log
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
@@ -34,15 +51,12 @@ pnpm-debug.log*
 .env.*
 !.env.example
 
-# OS files
+# OS files, editor swaps, and temporary root screenshots
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# Local OpenCode configuration
-.opencode/
-opencode.json
-AGENTS.md
-
-# Local implementation task plans and context
-tasks/
+*.swp
+*.swo
+/*.png
+/*.jpg
+/*.jpeg

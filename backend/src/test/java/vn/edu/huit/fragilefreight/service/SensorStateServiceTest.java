@@ -21,5 +21,7 @@ class SensorStateServiceTest {
         assertEquals(9, service.getLatestAlert("esp32-01").orElseThrow().getGForce());
         telemetry.setAx(99);
         assertNotEquals(99, service.getLatestState("esp32-01").orElseThrow().getAx());
+        assertEquals(1, service.getTelemetryHistory("esp32-01").size());
+        assertEquals(1, service.getAlertHistory("esp32-01").size());
     }
 }

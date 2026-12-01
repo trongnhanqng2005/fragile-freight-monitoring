@@ -192,7 +192,7 @@
     "type": "function",
     "z": "ff-tab",
     "name": "Adafruit IO feed values",
-    "func": "const p=msg.payload; return [{topic:'YOUR_AIO_USERNAME/feeds/fragile-gforce',payload:p.gForce},{topic:'YOUR_AIO_USERNAME/feeds/fragile-status',payload:p.status}];",
+    "func": "const p = msg.payload;\nconst now = Date.now();\nconst gForceIntervalMs = 4500;\nconst statusIntervalMs = 6500;\nlet gForceMessage = null;\nlet statusMessage = null;\n\nif (context.get('lastS') !== p.status && now - (context.get('lastStatusAt') || 0) >= statusIntervalMs) {\n  statusMessage = { topic: 'YOUR_AIO_USERNAME/feeds/fragile-status', payload: p.status };\n  context.set('lastS', p.status);\n  context.set('lastStatusAt', now);\n}\n\nif (now - (context.get('lastG') || 0) >= gForceIntervalMs) {\n  gForceMessage = { topic: 'YOUR_AIO_USERNAME/feeds/fragile-gforce', payload: p.gForce };\n  context.set('lastG', now);\n}\n\nreturn [gForceMessage, statusMessage];",
     "outputs": 2,
     "timeout": 0,
     "noerr": 0,

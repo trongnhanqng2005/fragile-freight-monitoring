@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FragileGuard · Giám sát lô hàng dễ vỡ</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=4" />
+  <link rel="stylesheet" href="tokens.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=4" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Chuyển tới nội dung chính</a>
+
+  <!-- Spatial Cyan-Cobalt-Emerald Mesh Orbs -->
+  <div class="ambient-orb orb-1" aria-hidden="true"></div>
+  <div class="ambient-orb orb-2" aria-hidden="true"></div>
+  <div class="ambient-orb orb-3" aria-hidden="true"></div>
+
+  <!-- Fixed App Shell -->
+  <div id="appShell" class="min-h-screen w-full text-[var(--color-fg)]">
+
+    <!-- Fixed Desktop Sidebar Rail (Viewport-Locked, Zero Scroll Drift) -->
+    <aside class="glass-sidebar hidden lg:fixed lg:inset-y-3 lg:left-3 lg:z-30 lg:flex lg:w-60 lg:flex-col lg:justify-between rounded-3xl p-4" aria-label="Điều hướng chính">
+      <div class="flex flex-col gap-5">
+        <!-- Brand Identity -->
+        <a href="#overview" class="flex items-center gap-3 rounded-xl p-1 text-left no-underline" data-nav-view="overview">
+          <img src="assets/logo.svg?v=3" alt="FragileGuard" width="38" height="38" class="h-9 w-9 shrink-0" />
+          <div class="min-w-0">
+            <p class="truncate text-base font-bold tracking-tight text-[var(--color-fg)]">FragileGuard</p>
+            <p class="truncate text-xs font-medium text-[var(--color-fg-muted)]">Giám sát hàng dễ vỡ</p>
+          </div>
+        </a>
+
+        <!-- Navigation Menu -->
+        <nav class="flex flex-col gap-1.5" aria-label="Danh mục vận hành">
+          <a href="#overview" class="nav-link is-active" data-nav-view="overview" aria-current="page">
+            <i data-lucide="layout-dashboard" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+            <span>Tổng quan</span>
+          </a>
+          <a href="#incidents" class="nav-link" data-nav-view="incidents">
+            <i data-lucide="triangle-alert" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+            <span>Sự cố va đập</span>
+          </a>
+          <a href="#shipments" class="nav-link" data-nav-view="shipments">
+            <i data-lucide="package-check" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+            <span>Thiết bị &amp; Lô hàng</span>
+          </a>
+          <a href="#settings" class="nav-link" data-nav-view="settings">
+            <i data-lucide="settings" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+            <span>Cài đặt</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Rail Telemetry Footer -->
+      <div class="flex flex-col gap-2 border-t border-[var(--glass-border-light)] pt-3.5">
+        <div class="glass-well flex items-center justify-between gap-2 px-3 py-2 text-xs">
+          <span class="text-[var(--color-fg-muted)]">Lô theo dõi</span>
+          <span class="mono-val font-semibold text-[var(--color-fg)]">#FF-ESP32-01</span>
+        </div>
+        <div class="glass-well flex items-center justify-between gap-2 px-3 py-2 text-xs">
+          <span class="text-[var(--color-fg-muted)]">Cảm biến</span>
+          <span class="mono-val font-medium text-[var(--color-interactive)]">MPU6050 · 3-Axis</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Scrollable Right Workspace Column -->
+    <div class="flex min-w-0 flex-1 flex-col pb-24 lg:pb-5 lg:pl-[16.5rem]">
+      <!-- Compact Floating Glass Header -->
+      <header class="glass-header sticky top-2.5 z-20 mx-3 mt-2.5 flex flex-wrap items-center justify-between gap-2.5 rounded-2xl px-4 py-2 sm:mx-4 sm:px-5 lg:mx-5">
+        <div class="flex min-w-0 items-center gap-2.5">
+          <a href="#overview" class="flex items-center gap-2 lg:hidden" data-nav-view="overview" aria-label="FragileGuard Tổng quan">
+            <img src="assets/logo.svg?v=3" alt="FragileGuard" width="30" height="30" class="h-7 w-7 shrink-0" />
+          </a>
+          <div class="min-w-0 flex items-center gap-2.5">
+            <h1 id="headerPageTitle" class="truncate text-sm font-bold tracking-tight text-[var(--color-fg)] sm:text-base">Trung tâm điều phối hàng dễ vỡ</h1>
+            <span class="hidden sm:inline-flex items-center rounded-md border border-[var(--glass-border-light)] bg-[var(--color-bg-subtle)] px-2 py-0.5 text-[11px] font-medium text-[var(--color-fg-muted)] mono-val">esp32-01</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <div class="source-pill" id="sourceStatusPill" role="status" aria-live="polite" aria-atomic="true" data-source="awaiting">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="sourceStatusText">Đang chờ tín hiệu</span>
+          </div>
+
+          <a href="#incidents" class="ff-btn hidden sm:inline-flex no-underline" data-nav-view="incidents">
+            <i data-lucide="bell-ring" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"></i>
+            <span>Sự cố</span>
+          </a>
+
+          <!-- Icon-Only Pill Theme Toggle Switch -->
+          <button type="button" class="theme-switch" id="themeToggleBtn" aria-label="Chuyển sang giao diện sáng" aria-pressed="true" title="Đổi giao diện Sáng / Tối">
+            <span class="theme-switch-slot" aria-hidden="true">
+              <i data-lucide="sun" class="h-3.5 w-3.5"></i>
+            </span>
+            <span class="theme-switch-slot" aria-hidden="true">
+              <i data-lucide="moon" class="h-3.5 w-3.5"></i>
+            </span>
+            <span class="theme-switch-thumb" aria-hidden="true">
+              <i data-lucide="sun" id="sunIcon" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+              <i data-lucide="moon" id="moonIcon" class="h-4 w-4 shrink-0" aria-hidden="true" hidden></i>
+            </span>
+            <span id="themeLabel" class="sr-only">Giao diện sáng</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main View Router -->
+      <main id="main-content" class="mx-auto flex w-full max-w-[1440px] flex-1 flex-col gap-3.5 px-3 pt-3 sm:px-4 lg:px-5" data-active-view="overview">
+
+        <!-- VIEW 1: TỔNG QUAN (ABOVE-THE-FOLD ASYMMETRIC BENTO + RADIAL GAUGE) -->
+        <section data-view-panel="overview" class="flex flex-col gap-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200" aria-label="Tổng quan an toàn lô hàng">
+
+          <!-- TOP BENTO CLUSTER: 7-col Vibrant Hero + 5-col Radial Sensor Station & Compact Status -->
+          <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-12 lg:items-stretch">
+
+            <!-- BENTO 1 (VIBRANT HERO ANCHOR) -->
+            <article id="heroSection" class="glass-card glass-hero flex flex-col justify-between gap-3.5 p-4 sm:p-5 lg:col-span-7" data-state="IDLE" aria-labelledby="heroHeadline">
+              <div class="flex flex-col gap-2.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span id="heroBadge" class="impact-badge" data-state="IDLE">
+                      <i data-lucide="shield-check" class="h-3.5 w-3.5 shrink-0" aria-hidden="true"></i>
+                      <span id="heroBadgeText" data-badge-label>CHƯA CÓ TÍN HIỆU</span>
+                    </span>
+                    <span class="rounded-lg border border-[var(--glass-border-light)] bg-[var(--color-bg-subtle)] px-2 py-0.5 text-[11px] font-semibold tracking-wide text-[var(--color-fg-muted)] mono-val">#FF-ESP32-01</span>
+                  </div>
+                  <span id="heroSyncPill" class="inline-flex items-center gap-1.5 rounded-full border border-[var(--glass-border-light)] bg-[var(--color-bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--color-fg-muted)] mono-val">
+                    Chờ đồng bộ
+                  </span>
+                </div>
+
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0 flex-1">
+                    <h2 id="heroHeadline" class="text-lg font-bold leading-snug tracking-tight text-[var(--color-fg)] sm:text-xl">
+                      Đang chờ tín hiệu từ cảm biến lô hàng #FF-ESP32-01
+                    </h2>
+                    <p id="heroSubcopy" class="mt-1 max-w-2xl text-xs leading-relaxed text-[var(--color-fg-muted)] sm:text-[13px]">
+                      Hệ thống sẽ tự động phân loại trạng thái an toàn ngay khi nhận được dữ liệu gia tốc từ thiết bị gắn trên kiện hàng.
+                    </p>
+                  </div>
+                  <div class="hero-shield-ring hidden sm:flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border" aria-hidden="true">
+                    <i data-lucide="shield-alert" class="h-6 w-6"></i>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Single-Row Telemetry Summary + Primary CTA -->
+              <div class="grid grid-cols-1 gap-2 border-t border-[var(--glass-border-light)] pt-3 sm:grid-cols-[1fr_1fr_auto] sm:items-center">
+                <div class="glass-well min-w-0 px-3 py-2">
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">Đỉnh va đập</p>
+                  <p id="heroPeakText" class="mono-val mt-0.5 text-xs font-bold text-[var(--color-fg)] sm:text-[13px]">--.-- g</p>
+                </div>
+                <div class="glass-well min-w-0 px-3 py-2">
+                  <p class="text-[10px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">Va đập gần nhất</p>
+                  <p id="heroLastImpactText" class="mono-val mt-0.5 text-xs font-bold text-[var(--color-fg)] sm:text-[13px]">Chưa có</p>
+                </div>
+                <a href="#incidents" class="ff-btn-primary no-underline whitespace-nowrap w-full sm:w-auto" data-nav-view="incidents">
+                  <span>Xem nhật ký sự cố</span>
+                  <i data-lucide="arrow-right" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+                </a>
+              </div>
+            </article>
+
+            <!-- BENTO 2 (RADIAL TELEMETRY STATION + 2 COMPACT STATUS TILES) -->
+            <div class="grid grid-cols-2 gap-3.5 lg:col-span-5" role="region" aria-label="Chỉ số vận hành nhanh">
+
+              <!-- Featured Radial / Arc Telemetry Card -->
+              <article class="glass-card glass-kpi-featured col-span-2 flex flex-col items-center gap-3 p-4 sm:flex-row sm:justify-between" aria-label="Đồng hồ lực G tức thời">
+                <!-- Left: Calibrated 240° SVG Arc Gauge with #kpiCurrentGForce -->
+                <div class="relative flex h-[112px] w-[176px] shrink-0 items-center justify-center">
+                  <svg viewBox="0 0 180 112" class="h-full w-full overflow-visible" aria-hidden="true">
+                    <!-- Segmented background reference track -->
+                    <path d="M 41.5 102 A 56 56 0 1 1 138.5 102" pathLength="100" fill="none" stroke="var(--chart-track)" stroke-width="9" stroke-linecap="round" />
+                    <!-- Subtle calibrated zone bands -->
+                    <path d="M 41.5 102 A 56 56 0 1 1 138.5 102" pathLength="100" fill="none" stroke="var(--color-safe-accent)" stroke-opacity="0.22" stroke-width="9" stroke-dasharray="46 100" stroke-linecap="round" />
+                    <path d="M 41.5 102 A 56 56 0 1 1 138.5 102" pathLength="100" fill="none" stroke="var(--color-warning-accent)" stroke-opacity="0.26" stroke-width="9" stroke-dasharray="17 100" stroke-dashoffset="-47" />
+                    <path d="M 41.5 102 A 56 56 0 1 1 138.5 102" pathLength="100" fill="none" stroke="var(--color-danger-accent)" stroke-opacity="0.28" stroke-width="9" stroke-dasharray="35 100" stroke-dashoffset="-65" stroke-linecap="round" />
+                    <!-- Active dynamic sweep arc -->
+                    <path class="telemetry-arc-progress" d="M 41.5 102 A 56 56 0 1 1 138.5 102" pathLength="100" />
+                  </svg>
+                  <div class="absolute inset-x-0 top-[42%] flex flex-col items-center text-center">
+                    <span class="text-[9px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">Lực G tức thời</span>
+                    <p id="kpiCurrentGForce" class="mono-val mt-0.5 text-xl font-bold tracking-tight text-[var(--color-fg)]">--.-- g</p>
+                  </div>
+                  <div class="absolute inset-x-3 bottom-0 flex justify-between text-[10px] font-medium text-[var(--color-fg-muted)] mono-val" aria-hidden="true">
+                    <span>0g</span>
+                    <span>3g+</span>
+                  </div>
+                </div>
+
+                <!-- Right: Deviation Readout + Vibration Intensity Meter -->
+                <div class="flex w-full min-w-0 flex-1 flex-col justify-between gap-2.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">Độ lệch chuẩn</span>
+                    <span class="whitespace-nowrap rounded-md border border-[var(--glass-border-light)] bg-[var(--color-bg-subtle)] px-2 py-0.5 text-[10px] font-medium text-[var(--color-fg-muted)] mono-val">1.00 g</span>
+                  </div>
+                  <div class="glass-well flex items-center gap-2.5 px-3 py-2">
+                    <i data-lucide="gauge" class="h-4 w-4 shrink-0 text-[var(--color-warning-accent)]" aria-hidden="true"></i>
+                    <p id="kpiDeviation" class="mono-val text-base font-bold text-[var(--color-fg)] sm:text-lg">Δ --.-- g</p>
+                  </div>
+                  <!-- 3-Zone Vibration Intensity Meter -->
+                  <div class="flex flex-col gap-1" aria-hidden="true">
+                    <div class="grid grid-cols-3 gap-1.5">
+                      <span class="telemetry-meter-seg h-1.5 rounded-full bg-[var(--chart-track)] opacity-55 transition-all" data-seg="safe"></span>
+                      <span class="telemetry-meter-seg h-1.5 rounded-full bg-[var(--chart-track)] opacity-55 transition-all" data-seg="warning"></span>
+                      <span class="telemetry-meter-seg h-1.5 rounded-full bg-[var(--chart-track)] opacity-55 transition-all" data-seg="danger"></span>
+                    </div>
+                    <div class="flex justify-between gap-1 text-[10px] font-medium text-[var(--color-fg-muted)] whitespace-nowrap">
+                      <span>An toàn</span>
+                      <span>Cảnh báo</span>
+                      <span>Nguy hiểm</span>
+                    </div>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Compact KPI Tile A: Danger Incidents -->
+              <article class="glass-card col-span-2 sm:col-span-1 flex items-center justify-between gap-2.5 p-3.5">
+                <div class="min-w-0">
+                  <span class="block text-[11px] font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">Sự cố nguy hiểm</span>
+                  <p id="kpiDangerCount" class="mono-val mt-0.5 text-2xl font-bold leading-none text-[var(--color-fg)]">0</p>
+                  <p class="mt-1 text-[11px] text-[var(--color-fg-muted)]">Ngưỡng &ge; 0.90 g</p>
+                </div>
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-danger-surface)] border border-[var(--color-danger-border)] text-[var(--color-danger-text)]">
+                  <i data-lucide="shield-alert" class="h-4 w-4" aria-hidden="true"></i>
+                </span>
+              </article>
+
+              <!-- Compact KPI Tile B: Node Health -->
+              <article class="glass-card col-span-2 sm:col-span-1 flex items-center justify-between gap-2.5 p-3.5">
+                <div class="min-w-0">
+                  <span class="block text-[11px] font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">Trạng thái nút</span>
+                  <p id="kpiNodeStatus" class="mt-0.5 text-sm font-bold text-[var(--color-fg)] sm:text-base">Đang kết nối</p>
+                  <p id="kpiLastUpdated" class="mono-val mt-1 truncate text-[11px] text-[var(--color-fg-muted)]">Cập nhật: —</p>
+                </div>
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--color-safe-surface)] border border-[var(--color-safe-border)] text-[var(--color-safe-text)]">
+                  <i data-lucide="radio" class="h-4 w-4" aria-hidden="true"></i>
+                </span>
+              </article>
+            </div>
+          </div>
+
+          <!-- BOTTOM BENTO CLUSTER (VISIBLE ABOVE THE FOLD ON 1440x900) -->
+          <div class="grid grid-cols-1 gap-3.5 xl:grid-cols-12 xl:items-stretch">
+
+            <!-- BENTO 3: Real-Time Telemetry Chart -->
+            <section class="glass-card flex flex-col gap-2.5 p-4 sm:p-5 xl:col-span-8" aria-labelledby="chartHeading">
+              <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div class="min-w-0">
+                  <h3 id="chartHeading" class="text-sm font-bold text-[var(--color-fg)] sm:text-base">Biểu đồ chấn động thời gian thực</h3>
+                  <p class="text-[11px] text-[var(--color-fg-muted)]">Di chuột hoặc dùng phím mũi tên để kiểm tra từng mẫu đo</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <div class="flex items-center gap-1" role="group" aria-label="Chọn đường dữ liệu">
+                    <button type="button" class="ff-btn is-active text-xs" data-series-toggle="gForce" aria-pressed="true">Lực G</button>
+                    <button type="button" class="ff-btn is-active text-xs" data-series-toggle="deviation" aria-pressed="true">Độ lệch</button>
+                    <button type="button" class="ff-btn text-xs" data-series-toggle="axes" aria-pressed="false">3 Trục</button>
+                  </div>
+                  <div class="flex items-center gap-1 border-l border-[var(--glass-border-light)] pl-1.5" role="group" aria-label="Thu phóng">
+                    <button type="button" id="zoomInBtn" class="ff-btn ff-btn-icon" aria-label="Phóng to" title="Phóng to">
+                      <i data-lucide="zoom-in" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" id="zoomOutBtn" class="ff-btn ff-btn-icon" aria-label="Thu nhỏ" title="Thu nhỏ">
+                      <i data-lucide="zoom-out" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" id="zoomResetBtn" class="ff-btn text-xs" aria-label="Đặt lại">Đặt lại</button>
+                    <span id="zoomWindowLabel" class="mono-val rounded-lg border border-[var(--glass-border-light)] bg-[var(--color-bg-subtle)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-fg-muted)]">60 mẫu</span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="chartHoverReadout" class="glass-well px-3 py-1.5 text-xs text-[var(--color-fg-muted)] mono-val">
+                Di chuột hoặc nhấn phím mũi tên trên biểu đồ để kiểm tra giá trị.
+              </div>
+
+              <div id="chartContainer" class="glass-well relative h-[300px] w-full overflow-hidden p-2 sm:h-[330px]">
+                <canvas id="telemetryChart" tabindex="0" class="block h-full w-full" aria-label="Biểu đồ dao động lực G và độ lệch va đập"></canvas>
+                <div id="chartEmptyState" class="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-[var(--color-bg-subtle)]/75 p-6 text-center backdrop-blur-xs">
+                  <i data-lucide="activity" class="h-8 w-8 text-[var(--color-fg-muted)]" aria-hidden="true"></i>
+                  <p class="text-sm font-semibold text-[var(--color-fg)]">Chưa có dữ liệu dao động</p>
+                  <p class="max-w-sm text-xs text-[var(--color-fg-muted)]">Đồ thị sẽ tự động cập nhật ngay khi thiết bị gửi mẫu đo đầu tiên.</p>
+                </div>
+                <div id="chartLoadingState" class="absolute inset-0 flex flex-col items-center justify-center gap-2 rounded-xl bg-[var(--color-bg-subtle)]/75 p-6 text-center backdrop-blur-xs" hidden>
+                  <i data-lucide="loader-circle" class="h-7 w-7 animate-spin text-[var(--color-interactive)]" aria-hidden="true"></i>
+                  <p class="text-sm font-semibold text-[var(--color-fg)]">Đang tải dữ liệu cảm biến...</p>
+                </div>
+                <div id="chartErrorState" class="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl bg-[var(--color-bg-subtle)]/75 p-6 text-center backdrop-blur-xs" hidden>
+                  <i data-lucide="wifi-off" class="h-8 w-8 text-[var(--color-danger-accent)]" aria-hidden="true"></i>
+                  <div>
+                    <p class="text-sm font-semibold text-[var(--color-fg)]">Mất kết nối máy chủ dữ liệu</p>
+                    <p class="mt-1 text-xs text-[var(--color-fg-muted)]">Không thể tải chuỗi dữ liệu va đập.</p>
+                  </div>
+                  <button type="button" id="chartRetryBtn" class="ff-btn text-xs">
+                    <i data-lucide="refresh-cw" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                    <span>Thử lại</span>
+                  </button>
+                </div>
+              </div>
+            </section>
+
+            <!-- BENTO 4: Recent Timeline & Guardrail Reference -->
+            <section class="glass-card flex flex-col justify-between gap-3 p-4 sm:p-5 xl:col-span-4" aria-labelledby="timelineHeading">
+              <div class="flex min-h-0 flex-1 flex-col gap-2.5">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <h3 id="timelineHeading" class="text-sm font-bold text-[var(--color-fg)] sm:text-base">Diễn biến gần đây</h3>
+                    <p class="text-[11px] text-[var(--color-fg-muted)]">Các mốc va đập mới nhất</p>
+                  </div>
+                  <a href="#incidents" class="inline-flex items-center gap-1 rounded-lg border border-[var(--glass-border-light)] bg-[var(--color-bg-subtle)] px-2.5 py-1 text-xs font-semibold text-[var(--color-interactive)] no-underline hover:border-[var(--glass-highlight)]" data-nav-view="incidents">
+                    <span>Tất cả</span>
+                    <i data-lucide="chevron-right" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                  </a>
+                </div>
+                <ul id="recentTimelineList" class="m-0 flex max-h-[310px] list-none flex-col gap-2 overflow-y-auto p-0 pr-0.5">
+                  <li class="event-empty">Chưa ghi nhận sự kiện bất thường nào trong phiên theo dõi hiện tại.</li>
+                </ul>
+              </div>
+
+              <div class="glass-well flex flex-col gap-1.5 px-3 py-2.5 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[var(--color-fg-muted)]">Ngưỡng bảo vệ chuẩn</span>
+                  <span class="mono-val whitespace-nowrap font-semibold text-[var(--color-safe-text)]">&lt; 0.40 g An toàn</span>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-[var(--glass-border-light)] pt-1.5 text-[11px]">
+                  <span class="mono-val whitespace-nowrap text-[var(--color-warning-text)]">Cảnh báo: 0.40–0.89 g</span>
+                  <span class="mono-val whitespace-nowrap text-[var(--color-danger-text)]">Nguy hiểm: &ge; 0.90 g</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- VIEW 2: SỰ CỐ VA ĐẬP (UNIFIED SINGLE-ROW SEARCH + FILTER BAR) -->
+        <section data-view-panel="incidents" class="flex flex-col gap-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200" aria-label="Nhật ký sự cố va đập">
+          <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <h2 class="text-xl font-bold tracking-tight text-[var(--color-fg)]">Nhật ký sự cố &amp; va đập</h2>
+              <p class="text-sm text-[var(--color-fg-muted)]">Tra cứu, lọc mức độ nghiêm trọng và sắp xếp toàn bộ mẫu đo.</p>
+            </div>
+            <div id="incidentAlertSummary" class="glass-card flex items-center gap-3 px-4 py-3" role="status" aria-live="polite">
+              <div class="flex items-center gap-3">
+                <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--glass-bg)] border border-[var(--glass-border)] text-[var(--color-fg-muted)]">
+                  <i data-lucide="shield-check" class="h-5 w-5" aria-hidden="true"></i>
+                </span>
+                <div>
+                  <p class="text-sm font-semibold text-[var(--color-fg)]">Chưa phát hiện cảnh báo nguy hiểm</p>
+                  <p class="text-xs text-[var(--color-fg-muted)]">Hệ thống đang giám sát liên tục các sự kiện vượt ngưỡng &ge; 0.90 g.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Unified Single-Row Seamless Command Bar + Table -->
+          <div class="glass-card overflow-hidden">
+            <div class="flex flex-col gap-2.5 border-b border-[var(--glass-border-light)] p-3 sm:px-4 md:flex-row md:items-center md:justify-between">
+              <div class="relative w-full md:max-w-sm lg:max-w-md">
+                <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-fg-muted)]" aria-hidden="true"></i>
+                <input type="search" id="incidentSearchInput" class="ff-input w-full pl-9" placeholder="Tìm theo thiết bị, mức độ, lực G..." aria-label="Tìm kiếm sự cố" />
+              </div>
+              <div class="inline-flex w-full md:w-auto items-center justify-between md:justify-start gap-1 overflow-x-auto rounded-full border border-[var(--glass-border-light)] bg-[var(--color-bg-subtle)] p-1 shrink-0" role="group" aria-label="Lọc theo mức độ">
+                <button type="button" class="filter-pill is-active" data-filter="ALL" aria-pressed="true">Tất cả</button>
+                <button type="button" class="filter-pill" data-filter="DANGER" aria-pressed="false">Nguy hiểm</button>
+                <button type="button" class="filter-pill" data-filter="WARNING" aria-pressed="false">Cảnh báo</button>
+                <button type="button" class="filter-pill" data-filter="SAFE" aria-pressed="false">An toàn</button>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="ff-table w-full border-collapse text-left text-sm">
+                <thead class="bg-[var(--color-bg-subtle)] text-xs font-semibold uppercase tracking-wide text-[var(--color-fg-muted)]">
+                  <tr>
+                    <th scope="col" class="px-4 py-3 is-sorted" data-sort-key="time" aria-sort="descending">
+                      <span class="inline-flex items-center gap-1.5">Thời gian <i data-lucide="arrow-up-down" class="h-3.5 w-3.5" aria-hidden="true"></i></span>
+                    </th>
+                    <th scope="col" class="px-4 py-3" data-sort-key="status" aria-sort="none">
+                      <span class="inline-flex items-center gap-1.5">Mức độ <i data-lucide="arrow-up-down" class="h-3.5 w-3.5" aria-hidden="true"></i></span>
+                    </th>
+                    <th scope="col" class="px-4 py-3" data-sort-key="gForce" aria-sort="none">
+                      <span class="inline-flex items-center gap-1.5">Lực G <i data-lucide="arrow-up-down" class="h-3.5 w-3.5" aria-hidden="true"></i></span>
+                    </th>
+                    <th scope="col" class="px-4 py-3" data-sort-key="deviation" aria-sort="none">
+                      <span class="inline-flex items-center gap-1.5">Độ lệch <i data-lucide="arrow-up-down" class="h-3.5 w-3.5" aria-hidden="true"></i></span>
+                    </th>
+                    <th scope="col" class="px-4 py-3">Trục X</th>
+                    <th scope="col" class="px-4 py-3">Trục Y</th>
+                    <th scope="col" class="px-4 py-3">Trục Z</th>
+                  </tr>
+                </thead>
+                <tbody id="incidentTableBody" class="divide-y divide-[var(--glass-border-light)] text-[var(--color-fg)]"></tbody>
+              </table>
+            </div>
+            <div id="incidentEmptyState" class="flex flex-col items-center justify-center gap-2 p-8 text-center">
+              <i data-lucide="inbox" class="h-8 w-8 text-[var(--color-fg-muted)]" aria-hidden="true"></i>
+              <p class="text-sm font-semibold text-[var(--color-fg)]">Chưa có bản ghi sự cố phù hợp</p>
+              <p class="text-xs text-[var(--color-fg-muted)]">Thử thay đổi bộ lọc hoặc chờ thiết bị gửi mẫu mới.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: THIẾT BỊ & LÔ HÀNG -->
+        <section data-view-panel="shipments" class="flex flex-col gap-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200" aria-label="Chi tiết thiết bị và lô hàng">
+          <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 class="text-xl font-bold tracking-tight text-[var(--color-fg)]">Lô hàng #FF-ESP32-01 &amp; Cảm biến</h2>
+              <p class="text-sm text-[var(--color-fg-muted)]">Theo dõi tải trọng 3 trục X/Y/Z và trạng thái đèn báo tại kiện hàng.</p>
+            </div>
+            <span id="shipmentStatusBadge" class="impact-badge" data-state="IDLE">CHƯA CÓ TÍN HIỆU</span>
+          </div>
+
+          <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
+            <!-- 3-Axis MPU6050 Vector Analyzer -->
+            <article class="glass-card flex flex-col justify-between gap-4 p-5 lg:col-span-7" aria-labelledby="axesHeading">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 id="axesHeading" class="text-base font-bold text-[var(--color-fg)]">Phân bố gia tốc 3 trục</h3>
+                  <p class="text-xs text-[var(--color-fg-muted)]">Cảm biến MPU6050 (<span class="mono-val">esp32-01</span>)</p>
+                </div>
+                <div class="glass-well px-4 py-2 text-right">
+                  <span class="block text-[10px] font-semibold uppercase tracking-wider text-[var(--color-fg-muted)]">Tổng lực G</span>
+                  <span id="shipmentGForce" class="mono-val text-xl font-bold text-[var(--color-fg)]">--.-- g</span>
+                </div>
+              </div>
+
+              <div class="flex flex-col gap-3">
+                <div class="glass-well flex flex-col gap-2 p-3.5">
+                  <div class="flex items-center justify-between text-xs font-medium">
+                    <span class="inline-flex items-center gap-2 text-[var(--color-fg)]">
+                      <span class="h-2.5 w-2.5 rounded-full bg-[var(--chart-line-ax)]" aria-hidden="true"></span>
+                      Trục X (Ngang)
+                    </span>
+                    <span id="axValue" class="mono-val font-semibold text-[var(--color-fg)]">--.-- g</span>
+                  </div>
+                  <div class="axis-track"><div id="axBar" class="axis-bar"></div></div>
+                </div>
+                <div class="glass-well flex flex-col gap-2 p-3.5">
+                  <div class="flex items-center justify-between text-xs font-medium">
+                    <span class="inline-flex items-center gap-2 text-[var(--color-fg)]">
+                      <span class="h-2.5 w-2.5 rounded-full bg-[var(--chart-line-ay)]" aria-hidden="true"></span>
+                      Trục Y (Dọc)
+                    </span>
+                    <span id="ayValue" class="mono-val font-semibold text-[var(--color-fg)]">--.-- g</span>
+                  </div>
+                  <div class="axis-track"><div id="ayBar" class="axis-bar"></div></div>
+                </div>
+                <div class="glass-well flex flex-col gap-2 p-3.5">
+                  <div class="flex items-center justify-between text-xs font-medium">
+                    <span class="inline-flex items-center gap-2 text-[var(--color-fg)]">
+                      <span class="h-2.5 w-2.5 rounded-full bg-[var(--chart-line-az)]" aria-hidden="true"></span>
+                      Trục Z (Đứng)
+                    </span>
+                    <span id="azValue" class="mono-val font-semibold text-[var(--color-fg)]">--.-- g</span>
+                  </div>
+                  <div class="axis-track"><div id="azBar" class="axis-bar"></div></div>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between border-t border-[var(--glass-border-light)] pt-3 text-xs text-[var(--color-fg-muted)]">
+                <span>Đồng bộ lần cuối</span>
+                <span id="shipmentUpdatedAt" class="mono-val font-medium text-[var(--color-fg)]">Chưa có dữ liệu</span>
+              </div>
+            </article>
+
+            <!-- LEDs & Thresholds Bento Stack -->
+            <div class="flex flex-col gap-3.5 lg:col-span-5">
+              <article class="glass-card flex flex-col gap-3.5 p-5" aria-labelledby="ledHeading">
+                <div>
+                  <h3 id="ledHeading" class="text-base font-bold text-[var(--color-fg)]">Đèn báo &amp; Còi tại kiện hàng</h3>
+                  <p class="text-xs text-[var(--color-fg-muted)]">Đồng bộ trực tiếp với LED và còi trên bo mạch ESP32.</p>
+                </div>
+                <div class="grid grid-cols-1 gap-2.5 sm:grid-cols-3 lg:grid-cols-1">
+                  <div id="ledSafe" class="led-indicator">
+                    <span class="led-bulb" aria-hidden="true"></span>
+                    <span>Đèn Xanh · An toàn</span>
+                  </div>
+                  <div id="ledWarning" class="led-indicator">
+                    <span class="led-bulb" aria-hidden="true"></span>
+                    <span>Đèn Vàng · Cần lưu ý</span>
+                  </div>
+                  <div id="ledDanger" class="led-indicator">
+                    <span class="led-bulb" aria-hidden="true"></span>
+                    <span>Đèn Đỏ &amp; Còi · Va đập mạnh</span>
+                  </div>
+                </div>
+              </article>
+
+              <article class="glass-card flex flex-col gap-3 p-5" aria-labelledby="thresholdsHeading">
+                <h3 id="thresholdsHeading" class="text-base font-bold text-[var(--color-fg)]">Quy chuẩn phân loại an toàn</h3>
+                <ul class="m-0 flex list-none flex-col gap-2 p-0 text-sm">
+                  <li class="flex items-center justify-between gap-2 rounded-xl border border-[var(--color-safe-border)] bg-[var(--color-safe-surface)] px-3.5 py-2.5">
+                    <span class="font-semibold text-[var(--color-safe-text)]">An toàn</span>
+                    <span class="mono-val text-xs font-semibold text-[var(--color-safe-text)]">&lt; 0.40 g</span>
+                  </li>
+                  <li class="flex items-center justify-between gap-2 rounded-xl border border-[var(--color-warning-border)] bg-[var(--color-warning-surface)] px-3.5 py-2.5">
+                    <span class="font-semibold text-[var(--color-warning-text)]">Cảnh báo</span>
+                    <span class="mono-val text-xs font-semibold text-[var(--color-warning-text)]">0.40 – 0.89 g</span>
+                  </li>
+                  <li class="flex items-center justify-between gap-2 rounded-xl border border-[var(--color-danger-border)] bg-[var(--color-danger-surface)] px-3.5 py-2.5">
+                    <span class="font-semibold text-[var(--color-danger-text)]">Nguy hiểm</span>
+                    <span class="mono-val text-xs font-semibold text-[var(--color-danger-text)]">&ge; 0.90 g</span>
+                  </li>
+                </ul>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: CÀI ĐẶT -->
+        <section data-view-panel="settings" class="flex flex-col gap-3.5 animate-in fade-in slide-in-from-bottom-2 duration-200" aria-label="Cài đặt hệ thống">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h2 class="text-xl font-bold tracking-tight text-[var(--color-fg)]">Cài đặt hệ thống</h2>
+              <p class="text-sm text-[var(--color-fg-muted)]">Tùy chỉnh hiển thị, chu kỳ cập nhật và công cụ kỹ thuật.</p>
+            </div>
+            <div class="inline-flex items-center gap-1 rounded-xl border border-[var(--glass-border-light)] bg-[var(--color-bg-subtle)] p-1" role="tablist" aria-label="Nhóm cài đặt">
+              <button type="button" role="tab" class="settings-tab-btn is-active" data-settings-tab="general" aria-selected="true" aria-controls="settingsGeneralPanel">
+                <i data-lucide="sliders-horizontal" class="h-4 w-4" aria-hidden="true"></i>
+                <span>Vận hành</span>
+              </button>
+              <button type="button" role="tab" class="settings-tab-btn" data-settings-tab="developer" aria-selected="false" aria-controls="settingsDeveloperPanel">
+                <i data-lucide="terminal" class="h-4 w-4" aria-hidden="true"></i>
+                <span>Developer</span>
+                <span id="devModeNoticeBadge" class="rounded bg-[var(--color-interactive-soft)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--color-interactive)]" hidden>SIM</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- General Settings -->
+          <div id="settingsGeneralPanel" role="tabpanel" class="grid grid-cols-1 gap-3.5 lg:grid-cols-2">
+            <article class="glass-card flex flex-col justify-between gap-4 p-5">
+              <div>
+                <h3 class="text-base font-bold text-[var(--color-fg)]">Giao diện hiển thị</h3>
+                <p class="text-xs text-[var(--color-fg-muted)]">Chọn giao diện tối hoặc sáng tối ưu theo môi trường quan sát.</p>
+              </div>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" id="settingsThemeLightBtn" class="ff-btn" aria-pressed="false">
+                  <i data-lucide="sun" class="h-4 w-4" aria-hidden="true"></i>
+                  <span>Sáng</span>
+                </button>
+                <button type="button" id="settingsThemeDarkBtn" class="ff-btn is-active" aria-pressed="true">
+                  <i data-lucide="moon" class="h-4 w-4" aria-hidden="true"></i>
+                  <span>Tối</span>
+                </button>
+              </div>
+            </article>
+            <article class="glass-card flex flex-col justify-between gap-4 p-5">
+              <div>
+                <h3 class="text-base font-bold text-[var(--color-fg)]">Đồng bộ dữ liệu</h3>
+                <p class="text-xs text-[var(--color-fg-muted)]">Điều chỉnh tần suất lấy mẫu từ máy chủ Spring Boot.</p>
+              </div>
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+                <button type="button" id="pauseToggleBtn" class="ff-btn" aria-pressed="false">
+                  <i data-lucide="pause" id="pauseIcon" class="h-4 w-4" aria-hidden="true"></i>
+                  <i data-lucide="play" id="playIcon" class="h-4 w-4" aria-hidden="true" hidden></i>
+                  <span id="pauseLabel">Tạm dừng cập nhật</span>
+                </button>
+                <label class="flex items-center gap-2 text-sm font-medium text-[var(--color-fg)]">
+                  <span class="text-xs text-[var(--color-fg-muted)]">Chu kỳ:</span>
+                  <select id="pollIntervalSelect" class="ff-select mono-val">
+                    <option value="1000" selected>1s</option>
+                    <option value="2000">2s</option>
+                    <option value="5000">5s</option>
+                  </select>
+                </label>
+              </div>
+            </article>
+          </div>
+
+          <!-- Developer Settings -->
+          <div id="settingsDeveloperPanel" role="tabpanel" class="flex flex-col gap-3.5" hidden>
+            <article class="glass-card flex flex-col gap-4 p-5">
+              <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 class="text-base font-bold text-[var(--color-fg)]">Chế độ giả lập dữ liệu</h3>
+                  <p class="text-xs text-[var(--color-fg-muted)]">Chỉ dùng kiểm thử giao diện khi không có phần cứng.</p>
+                </div>
+                <button type="button" id="devSimToggleBtn" class="ff-btn" aria-pressed="false">
+                  <i data-lucide="flask-conical" class="h-4 w-4" aria-hidden="true"></i>
+                  <span data-badge-label>Bật giả lập</span>
+                </button>
+              </div>
+              <div id="devSimControls" class="glass-well flex flex-wrap items-center gap-2.5 p-3.5" hidden>
+                <button type="button" class="sim-chip safe" data-sim-preset="SAFE">Inject SAFE (1.00 g)</button>
+                <button type="button" class="sim-chip warning" data-sim-preset="WARNING">Inject WARNING (1.52 g)</button>
+                <button type="button" class="sim-chip danger" data-sim-preset="DANGER">Inject DANGER (2.15 g)</button>
+                <button type="button" id="simAutoStreamBtn" class="ff-btn text-xs" aria-pressed="true">Auto Stream: On</button>
+                <button type="button" id="clearHistoryBtn" class="ff-btn text-xs">
+                  <i data-lucide="trash-2" class="h-3.5 w-3.5" aria-hidden="true"></i>
+                  <span>Xóa lịch sử phiên</span>
+                </button>
+              </div>
+            </article>
+
+            <div class="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
+              <article class="glass-card flex flex-col gap-4 p-5 lg:col-span-5">
+                <div class="flex items-center justify-between gap-2">
+                  <h3 class="text-base font-bold text-[var(--color-fg)]">Kết nối MQTT</h3>
+                  <span id="mqttConnPill" class="mqtt-pill rounded-full border border-[var(--glass-border-light)] bg-[var(--color-bg-subtle)] px-2.5 py-1 text-xs font-semibold mono-val" data-connected="false">Checking</span>
+                </div>
+                <dl class="m-0 grid grid-cols-1 gap-2 text-xs">
+                  <div class="glass-well flex items-center justify-between gap-2 px-3 py-2">
+                    <dt class="text-[var(--color-fg-muted)]">Broker URI</dt>
+                    <dd id="mqttBrokerUrl" class="mono-val m-0 font-semibold text-[var(--color-fg)]">tcp://localhost:1883</dd>
+                  </div>
+                  <div class="glass-well flex items-center justify-between gap-2 px-3 py-2">
+                    <dt class="text-[var(--color-fg-muted)]">Delivery</dt>
+                    <dd class="mono-val m-0 font-semibold text-[var(--color-fg)]">QoS 0 · Clean Session</dd>
+                  </div>
+                  <div class="glass-well flex items-center justify-between gap-2 px-3 py-2">
+                    <dt class="text-[var(--color-fg-muted)]">Impact Formula</dt>
+                    <dd class="mono-val m-0 font-semibold text-[var(--color-fg)]">|gForce - 1.00|</dd>
+                  </div>
+                  <div class="glass-well flex items-center justify-between gap-2 px-3 py-2">
+                    <dt class="text-[var(--color-fg-muted)]">Topics</dt>
+                    <dd class="mono-val m-0 text-right text-[var(--color-fg)]">fragile-freight/esp32-01/telemetry &amp; /alert</dd>
+                  </div>
+                </dl>
+              </article>
+
+              <article class="glass-card flex flex-col gap-4 p-5 lg:col-span-7">
+                <h3 class="text-base font-bold text-[var(--color-fg)]">REST Endpoints &amp; Payload</h3>
+                <div class="grid grid-cols-1 gap-2 text-xs">
+                  <div class="glass-well flex items-center justify-between gap-2 px-3 py-2">
+                    <span class="mono-val truncate text-[var(--color-fg)]">GET /api/sensor/esp32-01/latest</span>
+                    <span id="epLatestStatus" class="ep-badge shrink-0 rounded border border-[var(--glass-border-light)] px-2 py-0.5 font-semibold mono-val">—</span>
+                  </div>
+                  <div class="glass-well flex items-center justify-between gap-2 px-3 py-2">
+                    <span class="mono-val truncate text-[var(--color-fg)]">GET /api/sensor/esp32-01/alert</span>
+                    <span id="epAlertStatus" class="ep-badge shrink-0 rounded border border-[var(--glass-border-light)] px-2 py-0.5 font-semibold mono-val">—</span>
+                  </div>
+                  <div class="glass-well flex items-center justify-between gap-2 px-3 py-2">
+                    <span class="mono-val truncate text-[var(--color-fg)]">GET /api/dashboard/overview</span>
+                    <span id="epOverviewStatus" class="ep-badge shrink-0 rounded border border-[var(--glass-border-light)] px-2 py-0.5 font-semibold mono-val">—</span>
+                  </div>
+                </div>
+                <pre id="rawPayloadPreview" class="glass-well m-0 max-h-52 overflow-auto p-3.5 text-xs leading-relaxed text-[var(--color-fg)]">{
+  "status": "awaiting_telemetry",
+  "deviceId": "esp32-01"
+}</pre>
+              </article>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- Floating Glass Pill Dock (Mobile & Tablet Bottom Navigation) -->
+    <nav class="floating-glass-dock fixed bottom-4 left-1/2 z-30 flex w-[calc(100%-1.5rem)] max-w-sm -translate-x-1/2 items-center justify-between gap-1 rounded-full px-2.5 py-1.5 lg:hidden" aria-label="Điều hướng di động">
+      <a href="#overview" class="dock-nav-link is-active" data-nav-view="overview" aria-current="page">
+        <i data-lucide="layout-dashboard" class="h-4 w-4" aria-hidden="true"></i>
+        <span>Tổng quan</span>
+      </a>
+      <a href="#incidents" class="dock-nav-link" data-nav-view="incidents">
+        <i data-lucide="triangle-alert" class="h-4 w-4" aria-hidden="true"></i>
+        <span>Sự cố</span>
+      </a>
+      <a href="#shipments" class="dock-nav-link" data-nav-view="shipments">
+        <i data-lucide="package-check" class="h-4 w-4" aria-hidden="true"></i>
+        <span>Thiết bị</span>
+      </a>
+      <a href="#settings" class="dock-nav-link" data-nav-view="settings">
+        <i data-lucide="settings" class="h-4 w-4" aria-hidden="true"></i>
+        <span>Cài đặt</span>
+      </a>
+    </nav>
+  </div>
+
+  <!-- Scripts -->
+  <script src="vendor/lucide.min.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

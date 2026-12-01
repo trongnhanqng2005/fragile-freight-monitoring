@@ -2,16 +2,29 @@
 
 The repository has separate backend and firmware modules. Run each tool from its module directory.
 
-## Backend
+## Backend and Web Dashboard
 
-The backend uses Java 21, Spring Boot, and the checked-in Maven Wrapper. From `backend/` in PowerShell:
+The backend uses Java 21, Spring Boot 4.1.1, and the checked-in Maven Wrapper. From `backend/` in PowerShell:
 
 ```powershell
 .\mvnw.cmd test
 .\mvnw.cmd spring-boot:run
 ```
 
-The backend consumes the shared telemetry/alert topics and exposes the latest in-memory sensor state through REST endpoints.
+The backend consumes the shared telemetry/alert topics, keeps bounded in-memory history (`120` telemetry samples, `50` alerts), exposes REST endpoints (`/api/dashboard/overview`, `/api/sensor/latest`, `/api/sensor/{deviceId}`, `/api/sensor/{deviceId}/alert`), and serves the Glassmorphism 2.0 web dashboard at `http://localhost:8080`.
+
+To rebuild frontend styles (Tailwind CSS v4 + `tw-animate-css`) and re-sync self-hosted fonts (`Inter`, `Fira Code`) and Lucide SVG icons from `backend/`:
+
+```powershell
+npm install
+npm run build:css
+```
+
+To run the backend UI without a local MQTT broker (e.g., to preview with the dashboard's Developer Simulation mode):
+
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.arguments=--mqtt.enabled=false"
+```
 
 ## Local MQTT development
 

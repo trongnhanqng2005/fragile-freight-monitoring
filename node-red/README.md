@@ -29,7 +29,9 @@ node-red
 
 The flow sends a Telegram message for WARNING, DANGER, and malformed or implausible telemetry events. The bot token is read at runtime and is not stored in the flow. The flow logs a warning and skips the HTTP request if the variables are missing.
 
-For Adafruit IO, create the `fragile-gforce` and `fragile-status` feeds, then edit the `Adafruit IO MQTT` broker configuration in Node-RED. It uses TLS on port 8883. Set the broker username to your Adafruit IO username and password to your AIO key. In the `Adafruit IO feed values` function node, replace `YOUR_AIO_USERNAME` in both topic strings with that username. The flow publishes G-force to `fragile-gforce` and status to `fragile-status`. To stay within the Adafruit IO free-tier limit of 30 data points per minute, the function samples G-force at most once every 3 seconds and sends status only when it changes; the device telemetry cadence is unchanged.
+For Adafruit IO, create the `fragile-gforce` and `fragile-status` feeds, then edit the `Adafruit IO MQTT` broker configuration in Node-RED. It uses TLS on port 8883. Set the broker username to your Adafruit IO username and password to your AIO key. In the `Adafruit IO feed values` function node, replace `YOUR_AIO_USERNAME` in both topic strings with that username. The flow publishes G-force to `fragile-gforce` and status to `fragile-status`. While this Node-RED instance runs continuously, G-force is limited to one publish every 4.5 seconds (at most 14 points per rolling minute) and changed status to one publish every 6.5 seconds (at most 10 points). Together, this flow therefore publishes at most 24 points per rolling 60-second window, leaving six points of headroom under the [documented 30-points-per-minute free-tier limit](https://io.adafruit.com/api/docs/mqtt.html#mqtt-api-rate-limiting). A changed status remains eligible until sent. Limits use in-memory Node-RED context and reset after a Node-RED restart; other publishers on the same Adafruit IO account also consume its quota.
+
+Run the focused flow-function tests from the repository root with `node --test node-red/test/aio-rate-limit.test.js`.
 
 ## Rules and commands
 

@@ -16,7 +16,7 @@ Dashboard → MQTT command → ESP32 → Còi
 - **Sensing:** MPU6050 đọc gia tốc ba trục qua I2C.
 - **Network:** ESP32 gửi telemetry mỗi giây và cảnh báo khi vào DANGER; nhận lệnh MQTT.
 - **Middleware:** Node-RED kiểm tra dữ liệu, phân loại trạng thái, xử lý rule và chuyển tiếp dữ liệu/cảnh báo.
-- **Application:** Dashboard Node-RED hiển thị trạng thái/G-force, đồ thị lịch sử và nút bật/tắt còi. Adafruit IO và Telegram cần cấu hình tài khoản.
+- **Application:** Dashboard web Spring Boot (`http://localhost:8080`, giao diện Glassmorphism 2.0 hiển thị lực G, độ lệch, biểu đồ chấn động thời gian thực, nhật ký sự cố, trạng thái 3 trục và chế độ giả lập Dev) và Dashboard Node-RED (hiển thị trạng thái/G-force và nút bật/tắt còi). Adafruit IO và Telegram cần cấu hình tài khoản.
 
 ## 3. Phần cứng và thuật toán
 

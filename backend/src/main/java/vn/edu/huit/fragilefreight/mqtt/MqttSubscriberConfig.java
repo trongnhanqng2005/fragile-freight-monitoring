@@ -116,4 +116,21 @@ public class MqttSubscriberConfig {
             }
         }
     }
+
+    public boolean isConnected() {
+        MqttClient current = client;
+        return current != null && current.isConnected();
+    }
+
+    public boolean isSubscribed() {
+        return subscribed;
+    }
+
+    public String getBrokerUrl() {
+        return brokerUrl;
+    }
+
+    public String getClientId() {
+        return clientId;
+    }
 }

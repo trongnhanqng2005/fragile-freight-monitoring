@@ -1,0 +1,179 @@
+/* ==========================================================================
+   FragileGuard — Spatial Glassmorphism 2.0 Tokens (Breakthrough Edition)
+   Vibrant Cyan-Cobalt-Emerald Mesh Depth + WCAG 2.1 AA+ High-Contrast Glass
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* Typography */
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Fira Code", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Spacing Rhythm (Dense Telemetry 8/10) */
+  --space-xs: 2px;
+  --space-sm: 4px;
+  --space-md: 8px;
+  --space-lg: 12px;
+  --space-xl: 16px;
+  --space-2xl: 24px;
+  --space-3xl: 32px;
+
+  /* Glassmorphism 2.0 Surface Tiers — Dark Mode (Obsidian Spatial Glass) */
+  --glass-blur: 26px;
+  --glass-saturate: 175%;
+  --glass-bg: rgba(11, 20, 44, 0.56);
+  --glass-bg-card:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.095) 0%, rgba(255, 255, 255, 0.025) 100%),
+    rgba(10, 19, 42, 0.58);
+  --glass-bg-strong: rgba(18, 32, 66, 0.78);
+  --glass-bg-shell: rgba(7, 13, 31, 0.88);
+  --glass-bg-dock: rgba(9, 17, 38, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-border-light: rgba(255, 255, 255, 0.09);
+  --glass-highlight: rgba(56, 189, 248, 0.36);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 1px 0 0 rgba(255, 255, 255, 0.09),
+    0 20px 44px -12px rgba(2, 6, 23, 0.68);
+  --glass-shadow-sm:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 12px 30px -10px rgba(2, 6, 23, 0.58);
+
+  /* Canvas & Spatial Mesh Palette (Dark) */
+  --color-bg: #030712;
+  --color-bg-gradient:
+    radial-gradient(ellipse 68% 55% at 14% 12%, rgba(6, 182, 212, 0.24) 0%, transparent 56%),
+    radial-gradient(ellipse 62% 52% at 86% 18%, rgba(37, 99, 235, 0.28) 0%, transparent 56%),
+    radial-gradient(ellipse 65% 50% at 72% 90%, rgba(16, 185, 129, 0.16) 0%, transparent 56%),
+    linear-gradient(155deg, #030712 0%, #071127 50%, #0A1734 100%);
+  --color-bg-subtle: rgba(4, 10, 26, 0.54);
+  --color-card: rgba(10, 19, 42, 0.58);
+  --color-card-hover: rgba(18, 32, 66, 0.78);
+  --color-border: rgba(255, 255, 255, 0.14);
+  --color-border-strong: rgba(255, 255, 255, 0.28);
+
+  /* High-Contrast Typography (WCAG AA+) */
+  --color-fg: #F8FAFC;
+  --color-fg-muted: #B8C7DC;
+
+  /* Primary / Interactive */
+  --color-primary: #2563EB;
+  --color-on-primary: #FFFFFF;
+  --color-interactive: #38BDF8;
+  --color-interactive-soft: rgba(56, 189, 248, 0.16);
+  --color-interactive-border: rgba(56, 189, 248, 0.42);
+  --color-ring: #38BDF8;
+
+  /* Semantic Status — SAFE (Emerald) */
+  --color-safe-surface: rgba(16, 185, 129, 0.15);
+  --color-safe-border: rgba(52, 211, 153, 0.40);
+  --color-safe-accent: #10B981;
+  --color-safe-text: #6EE7B7;
+  --color-safe-glow: 0 0 22px rgba(16, 185, 129, 0.32);
+
+  /* Semantic Status — WARNING (Amber) */
+  --color-warning-surface: rgba(245, 158, 11, 0.16);
+  --color-warning-border: rgba(251, 191, 36, 0.44);
+  --color-warning-accent: #F59E0B;
+  --color-warning-text: #FCD34D;
+  --color-warning-glow: 0 0 22px rgba(245, 158, 11, 0.30);
+
+  /* Semantic Status — DANGER (Rose) */
+  --color-danger-surface: rgba(244, 63, 94, 0.18);
+  --color-danger-border: rgba(251, 113, 133, 0.46);
+  --color-danger-accent: #F43F5E;
+  --color-danger-text: #FDA4AF;
+  --color-danger-glow: 0 0 24px rgba(244, 63, 94, 0.38);
+
+  /* Telemetry Chart Tokens */
+  --chart-grid: rgba(255, 255, 255, 0.08);
+  --chart-track: rgba(255, 255, 255, 0.10);
+  --chart-line-gforce: #38BDF8;
+  --chart-line-dev: #94A3B8;
+  --chart-line-ax: #22D3EE;
+  --chart-line-ay: #F59E0B;
+  --chart-line-az: #A78BFA;
+
+  /* Elevation Aliases */
+  --shadow-card: var(--glass-shadow-sm);
+  --shadow-elevated: var(--glass-shadow);
+}
+
+/* ---- Light Mode: Vibrant Cyan-Cobalt-Emerald Frosted Glass ---- */
+html[data-theme="light"] {
+  color-scheme: light;
+
+  --glass-blur: 24px;
+  --glass-saturate: 185%;
+  --glass-bg: rgba(255, 255, 255, 0.62);
+  --glass-bg-card:
+    linear-gradient(155deg, rgba(255, 255, 255, 0.80) 0%, rgba(242, 249, 255, 0.56) 100%);
+  --glass-bg-strong: rgba(255, 255, 255, 0.86);
+  --glass-bg-shell: rgba(255, 255, 255, 0.86);
+  --glass-bg-dock: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(255, 255, 255, 0.86);
+  --glass-border-light: rgba(15, 23, 42, 0.08);
+  --glass-highlight: rgba(37, 99, 235, 0.34);
+  --glass-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 1px 0 0 rgba(255, 255, 255, 0.72),
+    0 18px 40px -12px rgba(14, 65, 130, 0.16),
+    0 0 0 1px rgba(15, 23, 42, 0.06);
+  --glass-shadow-sm:
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    0 10px 26px -10px rgba(14, 65, 130, 0.13),
+    0 0 0 1px rgba(15, 23, 42, 0.05);
+
+  --color-bg: #CFE8FF;
+  --color-bg-gradient:
+    radial-gradient(ellipse 68% 58% at 10% 10%, rgba(6, 182, 212, 0.38) 0%, transparent 56%),
+    radial-gradient(ellipse 62% 54% at 88% 16%, rgba(59, 130, 246, 0.30) 0%, transparent 55%),
+    radial-gradient(ellipse 64% 52% at 74% 88%, rgba(16, 185, 129, 0.24) 0%, transparent 56%),
+    linear-gradient(140deg, #CFE8FF 0%, #D5F5EE 48%, #DCE6FF 100%);
+  --color-bg-subtle: rgba(255, 255, 255, 0.52);
+  --color-card: rgba(255, 255, 255, 0.68);
+  --color-card-hover: rgba(255, 255, 255, 0.88);
+  --color-border: rgba(15, 23, 42, 0.10);
+  --color-border-strong: rgba(15, 23, 42, 0.22);
+
+  --color-fg: #0A1628;
+  --color-fg-muted: #33455F;
+
+  --color-primary: #2563EB;
+  --color-on-primary: #FFFFFF;
+  --color-interactive: #1D4ED8;
+  --color-interactive-soft: rgba(37, 99, 235, 0.13);
+  --color-interactive-border: rgba(37, 99, 235, 0.34);
+  --color-ring: #1D4ED8;
+
+  --color-safe-surface: rgba(16, 185, 129, 0.16);
+  --color-safe-border: rgba(5, 150, 105, 0.36);
+  --color-safe-accent: #059669;
+  --color-safe-text: #047857;
+  --color-safe-glow: 0 0 18px rgba(16, 185, 129, 0.22);
+
+  --color-warning-surface: rgba(245, 158, 11, 0.17);
+  --color-warning-border: rgba(217, 119, 6, 0.38);
+  --color-warning-accent: #D97706;
+  --color-warning-text: #92400E;
+  --color-warning-glow: 0 0 18px rgba(245, 158, 11, 0.22);
+
+  --color-danger-surface: rgba(244, 63, 94, 0.16);
+  --color-danger-border: rgba(225, 29, 72, 0.38);
+  --color-danger-accent: #E11D48;
+  --color-danger-text: #9F1239;
+  --color-danger-glow: 0 0 18px rgba(244, 63, 94, 0.24);
+
+  --chart-grid: rgba(15, 23, 42, 0.08);
+  --chart-track: rgba(15, 23, 42, 0.10);
+  --chart-line-gforce: #2563EB;
+  --chart-line-dev: #475569;
+  --chart-line-ax: #0891B2;
+  --chart-line-ay: #D97706;
+  --chart-line-az: #7C3AED;
+
+  --shadow-card: var(--glass-shadow-sm);
+  --shadow-elevated: var(--glass-shadow);
+}
